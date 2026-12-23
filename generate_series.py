@@ -1,12 +1,13 @@
 import os
 import json
+import time
 import requests
 
 EPISODE_PATH = os.environ.get("EPISODE_JSON", "episodes/episode.json")
 SERIES_PATH = os.environ.get("SERIES_JSON", "episodes/current_series.json")
 STATE_PATH = os.environ.get("STATE_JSON", "episodes/series_state.json")
-DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash").strip()
-FALLBACK_MODELS = [DEFAULT_MODEL, "gemini-3.5-flash-lite", "gemini-3.6-flash"]
+DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+FALLBACK_MODELS = [DEFAULT_MODEL, "gemini-3.6-flash", "gemini-3.8-flash", "gemini-2.5-flash"]
 # Deduplicate while preserving order
 MODEL_CANDIDATES = list(dict.fromkeys([m for m in FALLBACK_MODELS if m]))
 
@@ -118,24 +119,30 @@ Ensure "parts" has EXACTLY 10 items (part 1 through 10).
 
     last_error = None
     series = None
-    for model_name in MODEL_CANDIDATES:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
-        print(f"Calling {model_name} ONCE for 10-part [{category}] series: {story_title} ...")
-        try:
-            resp = requests.post(url, json=payload, timeout=90)
-            if resp.status_code in (404, 429, 503):
-                print(f"Model {model_name} returned HTTP {resp.status_code}, trying next fallback...")
-                last_error = f"{model_name}: HTTP {resp.status_code} {resp.text[:200]}"
+    for attempt in range(1, 3):
+        for model_name in MODEL_CANDIDATES:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+            print(f"[Attempt {attempt}/2] Calling {model_name} ONCE for 10-part [{category}] series: {story_title} ...")
+            try:
+                resp = requests.post(url, json=payload, timeout=150)
+                if resp.status_code in (404, 429, 503):
+                    print(f"Model {model_name} returned HTTP {resp.status_code}, trying next fallback...")
+                    last_error = f"{model_name}: HTTP {resp.status_code} {resp.text[:200]}"
+                    continue
+                resp.raise_for_status()
+                raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                series = extract_json(raw_text)
+                print(f"Success using model: {model_name}")
+                break
+            except Exception as exc:
+                print(f"Model {model_name} failed ({exc}), trying next fallback...")
+                last_error = exc
                 continue
-            resp.raise_for_status()
-            raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-            series = extract_json(raw_text)
-            print(f"Success using model: {model_name}")
+        if series is not None:
             break
-        except Exception as exc:
-            print(f"Model {model_name} failed ({exc}), trying next fallback...")
-            last_error = exc
-            continue
+        if attempt < 2:
+            print("All models busy; waiting 15s before retry...")
+            time.sleep(15)
 
     if series is None:
         raise RuntimeError(f"All Gemini models failed. Last error: {last_error}")
