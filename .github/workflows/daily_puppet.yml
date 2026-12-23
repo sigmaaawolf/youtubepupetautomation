@@ -1,0 +1,67 @@
+name: Daily Hindi Puppet Series Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_to_youtube:
+        description: "Upload finished video to YouTube? (true/false)"
+        required: false
+        default: "false"
+  schedule:
+    # Roz subah 9:00 AM IST (03:30 UTC)
+    - cron: "30 3 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and Hindi Devanagari fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core libfribidi-dev libharfbuzz-dev
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Load next part of 10-part copyright-free series (1 API call per 10 days!)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python generate_series.py
+
+      - name: Render Hindi 2D Puppet Short (9:16)
+        run: python render_short.py
+
+      - name: Save MP4 Artifact (Downloadable from GitHub phone app/browser)
+        uses: actions/upload-artifact@v4
+        with:
+          name: hindi-puppet-short
+          path: build/output.mp4
+          retention-days: 7
+
+      - name: Save series progress back to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add episodes/episode.json episodes/current_series.json episodes/series_state.json
+          git diff --cached --quiet || git commit -m "chore: advance 10-part Hindi series"
+          git push
+
+      - name: Upload to YouTube
+        if: github.event_name == 'schedule' || github.event.inputs.upload_to_youtube == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python upload_youtube.py
