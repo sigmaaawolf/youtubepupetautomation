@@ -9,9 +9,9 @@ EPISODE_JSON = os.environ.get("EPISODE_JSON", "episodes/episode.json")
 VIDEO_PATH = "build/output.mp4"
 
 def main():
-    client_id = os.environ["YOUTUBE_CLIENT_ID"]
-    client_secret = os.environ["YOUTUBE_CLIENT_SECRET"]
-    refresh_token = os.environ["YOUTUBE_REFRESH_TOKEN"]
+    client_id = os.environ["YOUTUBE_CLIENT_ID"].strip()
+    client_secret = os.environ["YOUTUBE_CLIENT_SECRET"].strip()
+    refresh_token = os.environ["YOUTUBE_REFRESH_TOKEN"].strip()
 
     with open(EPISODE_JSON, "r", encoding="utf-8") as f:
         ep = json.load(f)
