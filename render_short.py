@@ -1,5 +1,6 @@
 import os
 import json
+import glob
 import math
 import wave
 import random
@@ -43,6 +44,16 @@ def pick_font(candidates):
     for p in candidates:
         if os.path.exists(p):
             return p
+    # Fallback: search system fonts for any Devanagari TTF/OTF
+    for pattern in (
+        "/usr/share/fonts/**/*Devanagari*.ttf",
+        "/usr/share/fonts/**/*Deva*.ttf",
+        "/usr/share/fonts/**/*.ttf",
+    ):
+        matches = sorted(glob.glob(pattern, recursive=True))
+        if matches:
+            print(f"Using fallback font: {matches[0]}")
+            return matches[0]
     raise FileNotFoundError(f"Hindi Devanagari font not found. Tried: {candidates}")
 
 # Free neural Hindi voices via edge-tts
@@ -109,8 +120,21 @@ async def synthesize_lines(lines):
         voice = VOICE_MAP.get(spk, "hi-IN-SwaraNeural")
         mp3_path = os.path.join(BUILD_DIR, f"line_{idx:02d}.mp3")
         wav_path = os.path.join(BUILD_DIR, f"line_{idx:02d}.wav")
-        communicate = edge_tts.Communicate(text, voice, rate="-6%")
-        await communicate.save(mp3_path)
+        last_err = None
+        for attempt in range(1, 4):
+            try:
+                communicate = edge_tts.Communicate(text, voice, rate="-6%")
+                await communicate.save(mp3_path)
+                if os.path.exists(mp3_path) and os.path.getsize(mp3_path) > 0:
+                    last_err = None
+                    break
+                last_err = RuntimeError(f"Empty MP3 generated for line {idx}")
+            except Exception as exc:
+                last_err = exc
+                print(f"edge-tts attempt {attempt}/3 failed for line {idx}: {exc}")
+                await asyncio.sleep(2 * attempt)
+        if last_err is not None:
+            raise last_err
         subprocess.run([
             "ffmpeg", "-y", "-i", mp3_path,
             "-ar", "24000", "-ac", "1", wav_path

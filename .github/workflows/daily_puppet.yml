@@ -1,10 +1,14 @@
-name: Daily Hindi Puppet Series Short
+name: Daily Hindi Puppet Series (YouTube + Instagram)
 
 on:
   workflow_dispatch:
     inputs:
       upload_to_youtube:
         description: "Upload finished video to YouTube? (true/false)"
+        required: false
+        default: "false"
+      upload_to_instagram:
+        description: "Publish finished video to Instagram Reels? (true/false)"
         required: false
         default: "false"
   schedule:
@@ -30,7 +34,7 @@ jobs:
       - name: Install FFmpeg and Hindi Devanagari fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-core libfribidi-dev libharfbuzz-dev
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-lohit-deva libfribidi-dev libharfbuzz-dev
 
       - name: Install Python packages
         run: pip install -r requirements.txt
@@ -40,7 +44,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python generate_series.py
 
-      - name: Render Hindi 2D Puppet Short (9:16)
+      - name: Render Hindi 2D Puppet Short/Reel (9:16)
         run: python render_short.py
 
       - name: Save MP4 Artifact (Downloadable from GitHub phone app/browser)
@@ -58,10 +62,33 @@ jobs:
           git diff --cached --quiet || git commit -m "chore: advance 10-part Hindi series"
           git push
 
+      - name: Publish to Instagram Reels
+        if: github.event_name == 'schedule' || github.event.inputs.upload_to_instagram == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$IG_USER_ID" ] || [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "Skipping Instagram upload: IG_USER_ID or IG_ACCESS_TOKEN secret not set yet."
+            exit 0
+          fi
+          if ! gh release view latest-reel >/dev/null 2>&1; then
+            gh release create latest-reel --title "Latest Reel Video" --notes "Rolling public video asset for Instagram Graph API auto-publishing."
+          fi
+          gh release upload latest-reel build/output.mp4 --clobber
+          export IG_VIDEO_URL="https://github.com/${{ github.repository }}/releases/download/latest-reel/output.mp4"
+          python upload_instagram.py
+
       - name: Upload to YouTube
         if: github.event_name == 'schedule' || github.event.inputs.upload_to_youtube == 'true'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: python upload_youtube.py
+        run: |
+          if [ -z "$YOUTUBE_CLIENT_ID" ] || [ -z "$YOUTUBE_CLIENT_SECRET" ] || [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
+            echo "Skipping YouTube upload: YouTube OAuth secrets not set yet."
+            exit 0
+          fi
+          python upload_youtube.py
