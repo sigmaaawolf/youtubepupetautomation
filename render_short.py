@@ -240,8 +240,18 @@ def main():
     bg2_path = os.path.join(ASSETS_DIR, "bg2.png")
     bg2 = Image.open(bg2_path).convert("RGB") if os.path.exists(bg2_path) else bg1
 
-    rohan_raw = crop_to_alpha_bbox(Image.open(os.path.join(ASSETS_DIR, "acharya.png")).convert("RGBA"))
-    meera_raw = crop_to_alpha_bbox(Image.open(os.path.join(ASSETS_DIR, "shishya.png")).convert("RGBA"))
+    left_path = os.path.join(ASSETS_DIR, "acharya.png")
+    right_path = os.path.join(ASSETS_DIR, "shishya.png")
+    if os.path.exists(left_path):
+        rohan_raw = crop_to_alpha_bbox(Image.open(left_path).convert("RGBA"))
+    elif os.path.exists(right_path):
+        rohan_raw = crop_to_alpha_bbox(Image.open(right_path).convert("RGBA"))
+    else:
+        rohan_raw = Image.new("RGBA", (400, 600), (0, 0, 0, 0))
+    if os.path.exists(right_path):
+        meera_raw = crop_to_alpha_bbox(Image.open(right_path).convert("RGBA"))
+    else:
+        meera_raw = Image.new("RGBA", (400, 600), (0, 0, 0, 0))
 
     r_h = 740 if is_shorts else 435
     m_h = 820 if is_shorts else 495
