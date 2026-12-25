@@ -1,32 +1,25 @@
 {
-  "title": "बारिश और एक कप चाय",
-  "subtitle": "एक छोटी सी प्रेम कहानी",
-  "closing_line": "आज से हर बारिश, तुम्हारे नाम।",
-  "youtube_title": "बारिश और एक कप चाय | Romantic Hindi 2D Puppet Story #Shorts",
-  "youtube_description": "एक प्यारी सी बारिश की शाम, दो कुल्हड़ चाय, और रोहन-मीरा की छोटी सी प्रेम कहानी।\n\n#HindiStory #RomanticShorts #PuppetAnimation #Baarish #Chai #Shorts",
-  "youtube_tags": ["hindi romantic story", "2d puppet animation", "hindi shorts", "baarish aur chai", "love story hindi"],
+  "title": "अस्त्र-शस्त्र के रहस्य",
+  "subtitle": "भाग 1 / 10 — सुदर्शन चक्र का रहस्य",
+  "closing_line": "कल देखें भाग 2: ब्रह्मास्त्र की वह शर्त जिसे कोई नहीं तोड़ सकता!",
+  "youtube_title": "Sudarshan Chakra ka Sabse Bada Raaz | Part 1/10 #Shorts",
+  "youtube_description": "क्या सुदर्शन चक्र सिर्फ़ एक हथियार था या मन की गति से चलने वाली दिव्य शक्ति? जानिए इसका अनकहा रहस्य इस पहले भाग में।\n#Shorts #HindiStory #AstraShastra\n\nCategory: Mythology & Ancient Weapons\nInspired by public domain classic: Ancient Indian Classics - Public Domain\n#HindiStory #Shorts #PuppetAnimation #AstraShastra",
+  "youtube_tags": [
+    "astra shastra",
+    "sudarshan chakra",
+    "ancient indian weapons",
+    "hindi mythology shorts",
+    "2d puppet animation"
+  ],
   "privacy_status": "private",
   "format": "shorts",
   "lines": [
-    {
-      "speaker": "Meera",
-      "text": "रोहन... बाहर कितनी तेज़ बारिश है, और तुम बिना छतरी के यहाँ तक चले आए?"
-    },
-    {
-      "speaker": "Rohan",
-      "text": "मीरा... छतरी तो घर पर भूल आया, पर ये बारिश और तुम्हारे साथ ये शाम... कहाँ रोज़ मिलती है।"
-    },
-    {
-      "speaker": "Meera",
-      "text": "बातें तो बड़ी प्यारी करते हो! लो, गरमा-गरम कुल्हड़ चाय पियो... वरना भीगते ही रहोगे।"
-    },
-    {
-      "speaker": "Rohan",
-      "text": "आज भी वही हाल है... बस फ़र्क़ इतना है, कि अब ज़िंदगी भर तुम्हारे साथ भीगने का मन करता है।"
-    },
-    {
-      "speaker": "Meera",
-      "text": "पागल हो तुम... लाओ, छतरी मेरे पास है। आज से हर बारिश, तुम्हारे नाम।"
-    }
+    {"speaker": "Meera", "text": "रोहन, क्या तुम जानते हो कि प्राचीन भारत का एक ऐसा अस्त्र था जो धनुष से नहीं, सिर्फ़ विचार की गति से चलता था?"},
+    {"speaker": "Rohan", "text": "मीरा, तुम सुदर्शन चक्र की बात कर रही हो न? लोग अक्सर इसे बस एक तेज़ घूमता हुआ धातु का चक्र समझते हैं।"},
+    {"speaker": "Meera", "text": "यही सबसे बड़ी गलतफहमी है! पुराणों के अनुसार, इसकी धार इतनी सूक्ष्म थी कि यह समय और दिशा को भी चीर सकती थी।"},
+    {"speaker": "Rohan", "text": "लेकिन इसे चलाने के लिए किसी बाण या मंत्र की ज़रूरत क्यों नहीं पड़ती थी?"},
+    {"speaker": "Meera", "text": "क्योंकि यह सीधा अपने धारक की इच्छाशक्ति से जुड़ा था। जब एक बार लक्ष्य तय हो जाता, तो ब्रह्मांड में उसे कोई रोक नहीं सकता था।"},
+    {"speaker": "Rohan", "text": "और सबसे चौंकाने वाली बात यह है कि लक्ष्य पूरा करने के बाद यह बिना किसी चोट के वापस हाथ पर लौट आता था!"},
+    {"speaker": "Meera", "text": "बिल्कुल! पर एक ऐसा अस्त्र भी था जिसे चलाने से पहले खुद देवताओं के भी हाथ काँपते थे।"}
   ]
 }
