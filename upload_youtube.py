@@ -55,5 +55,16 @@ def main():
     video_id = response["id"]
     print(f"SUCCESS! Video uploaded: https://youtube.com/watch?v={video_id}")
 
+    thumb_path = ep.get("thumbnail_path") or os.environ.get("THUMBNAIL_PATH", "")
+    if thumb_path and os.path.exists(thumb_path):
+        try:
+            youtube.thumbnails().set(
+                videoId=video_id,
+                media_body=MediaFileUpload(thumb_path, mimetype="image/png"),
+            ).execute()
+            print(f"SUCCESS! Thumbnail set from {thumb_path}")
+        except Exception as exc:
+            print(f"Note: Could not set custom thumbnail ({exc})")
+
 if __name__ == "__main__":
     main()

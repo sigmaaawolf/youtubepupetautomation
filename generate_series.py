@@ -8,25 +8,14 @@ SERIES_PATH = os.environ.get("SERIES_JSON", "episodes/current_series.json")
 STATE_PATH = os.environ.get("STATE_JSON", "episodes/series_state.json")
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 FALLBACK_MODELS = [DEFAULT_MODEL, "gemini-3.6-flash", "gemini-3.8-flash", "gemini-2.5-flash"]
-# Deduplicate while preserving order
 MODEL_CANDIDATES = list(dict.fromkeys([m for m in FALLBACK_MODELS if m]))
 
-# Smart category rotation of 100% copyright-free public domain stories
-# Alternates: Romantic Twist -> Horror/Suspense -> Mystery/Detective -> Folk/Moral
-PUBLIC_DOMAIN_STORIES = [
-    ("द गिफ्ट ऑफ द मैजाई (The Gift of the Magi)", "Romantic Twist", "O. Henry (1905) - Public Domain"),
-    ("द मंकीज़ पॉ (The Monkey's Paw)", "Horror & Suspense", "W.W. Jacobs (1902) - Public Domain"),
-    ("शरलॉक होम्स: द स्पेक्ल्ड बैंड (The Speckled Band)", "Mystery & Twist", "Arthur Conan Doyle (1892) - Public Domain"),
-    ("विक्रम और बेताल (Vikram aur Betaal)", "Folk & Moral Twist", "Ancient Indian Classic - Public Domain"),
-    ("लैला मजनूँ (Laila Majnu)", "Romantic Mystery", "Classical Folk Legend - Public Domain"),
-    ("द टेल-टेल हार्ट (The Tell-Tale Heart)", "Horror & Suspense", "Edgar Allan Poe (1843) - Public Domain"),
-    ("द लास्ट लीफ (The Last Leaf)", "Emotional Twist", "O. Henry (1907) - Public Domain"),
-    ("ड्रैकुला: हवेली का राज़ (Dracula)", "Horror & Suspense", "Bram Stoker (1897) - Public Domain"),
-    ("प्राइड एंड प्रेजुडिस (Pride and Prejudice)", "Romantic Twist", "Jane Austen (1813) - Public Domain"),
-    ("द हाउंड ऑफ द बास्करविल्स (Hound of the Baskervilles)", "Mystery & Twist", "Arthur Conan Doyle (1902) - Public Domain"),
-    ("हीर राँझा (Heer Ranjha)", "Romantic Folk Legend", "Classical Punjabi Legend - Public Domain"),
-    ("स्लीपी होलो की रात (The Legend of Sleepy Hollow)", "Horror & Suspense", "Washington Irving (1820) - Public Domain"),
+ASTRA_VERSE_ARCS = [
+    ("ASTRA-VERSE Season 1 (Ep 3-12): काल-लॉर्ड का असली प्लान और वज्र सिटी का महायुद्ध", "Superhero Sci-Fi Anime", "ASTRA-VERSE Original Series - Vajra City"),
+    ("ASTRA-VERSE Season 2 (Ep 13-22): ब्रह्मांड के नए दुश्मन और तारा-एक्स का रहस्य", "Superhero Sci-Fi Anime", "ASTRA-VERSE Original Series - Vajra City"),
+    ("ASTRA-VERSE Season 3 (Ep 23-32): अग्नि-नाइट की उत्पत्ति और अंतिम शक्ति", "Superhero Sci-Fi Anime", "ASTRA-VERSE Original Series - Vajra City"),
 ]
+
 
 def load_json(path, default):
     if os.path.exists(path):
@@ -37,10 +26,12 @@ def load_json(path, default):
                 return default
     return default
 
+
 def save_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+
 
 def extract_json(text):
     text = text.strip()
@@ -56,11 +47,13 @@ def extract_json(text):
         raise ValueError(f"JSON not found in Gemini response: {text[:300]}")
     return json.loads(text[s:e + 1])
 
-def pick_next_story(completed):
-    for title, category, credit in PUBLIC_DOMAIN_STORIES:
+
+def pick_next_arc(completed):
+    for title, category, credit in ASTRA_VERSE_ARCS:
         if title not in completed:
             return title, category, credit
-    return PUBLIC_DOMAIN_STORIES[0]
+    return ASTRA_VERSE_ARCS[0]
+
 
 def generate_10_part_series(story_title, category, story_credit):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -71,42 +64,45 @@ def generate_10_part_series(story_title, category, story_credit):
         )
 
     prompt = f"""
-Tum ek viral Hindi YouTube Shorts storyteller ho (2D puppet animation channel).
-Is copyright-free public domain classic par aadharit ek ORIGINAL, modern aur highly engaging **10-part Hindi dialogue series** likho:
-- Story inspiration: "{story_title}" ({story_credit})
+Tum ek viral Hindi Superhero Sci-Fi Anime Shorts writer ho (**ASTRA-VERSE** universe, Vajra City).
+Ep 1 ("अंधेरे का पहला वार") aur Ep 2 ("वज्र सिटी का गद्दार") pehle hi upload ho chuke hain.
+Ab aage ke **10 connected action-packed Hindi episodes** likho:
+- Story Arc: "{story_title}" ({story_credit})
 - Genre/Category: **{category}**
 
-Rules:
-- Characters: Sirf **Rohan** aur **Meera** (is kahani ko natural Indian setting mein adapt karo; dono ya toh khud kirdar hon ya ek-doosre ko yeh dilchasp kahani suna kar baat kar rahe hon).
-- Language: Natural, crisp, emotional conversational Hindi in **Devanagari script**.
-- **Strong 3-second hook**: Har part ki pehli line turant curiosity, emotion ya suspense jagane wali honi chahiye (jaise sawaal, warning, ya chaunka dene wala raaz).
-- Total **10 connected parts** (Part 1 se Part 10 tak poori kahani: hook -> mystery/nok-jhok -> twist/mushkil -> climax -> powerful ending).
-- Har part mein exact **6–8 natural dialogue turns** (total ~135–165 words per part, taaki har video kam se kam **60–75 second (1 minute+)** ki bane!).
-- Parts 1 se 9 ke end mein ek zabardast **cliffhanger/twist** ho taaki viewer agla part zaroor dekhe.
-- Part 10 mein satisfying, yaadgaar ending ho.
-- YouTube titles mein **Hindi + English (Hinglish)** catchy words + `Part X/10 #Shorts` rakho.
-- Dialogue text ke andar koi stage directions, brackets, ya emojis MAT likhna.
+Cast (ONLY these characters):
+- **VOLT-PRIME**: Lightning speedster hero (male)
+- **AGNI-KNIGHT**: Twin flame blades hero (male)
+- **TARA-X**: Orbital gravity heroine (female)
+- **KAAL-LORD**: Main villain with void-hammer (male)
 
-Sirf valid JSON object return karo in exact keys ke saath:
+Rules:
+- Setting: **Vajra City** (futuristic Indian sci-fi city).
+- Language: Crisp, punchy, high-energy conversational Hindi in **Devanagari script**.
+- **Strong 3-second hook**: Har episode ki pehli line suspense/action se shuru honi chahiye.
+- Total **10 connected parts** (Ep 3 se Ep 12 tak).
+- Har episode mein **6-8 natural dialogue turns** (~135-165 words, taaki video **60-75 seconds** ki bane).
+- Har episode ke end mein zabardast **cliffhanger** (morning slot: "आगे की कहानी देखिए आज शाम 5 बजे!", evening slot: "आगे की कहानी देखिए कल सुबह 11 बजे!").
+- Sirf valid JSON return karo, koi stage directions ya emojis dialogue mein MAT likho:
 {{
-  "series_title": "Short catchy Hindi series name",
+  "series_title": "ASTRA-VERSE",
   "category": "{category}",
   "inspired_by": "{story_credit}",
   "parts": [
     {{
       "part": 1,
-      "episode_title": "Short Hindi title for part 1",
-      "closing_line": "कल देखें भाग 2...",
-      "youtube_title": "Catchy Hinglish title | Part 1/10 #Shorts",
-      "youtube_description": "2-line Hindi summary + #Shorts #HindiStory #{category.replace(' ', '').replace('&', '')}",
+      "episode_title": "Short Hindi episode title",
+      "closing_line": "आगे की कहानी देखिए आज शाम 5 बजे!",
+      "youtube_title": "Catchy Hinglish title | ASTRA-VERSE Ep 3 #Shorts",
+      "youtube_description": "2-line Hindi summary + #AstraVerse #VajraCity #HindiAnime #Shorts",
       "lines": [
-        {{"speaker": "Meera", "text": "..."}},
-        {{"speaker": "Rohan", "text": "..."}}
+        {{"speaker": "VOLT-PRIME", "text": "..."}},
+        {{"speaker": "TARA-X", "text": "..."}}
       ]
     }}
   ]
 }}
-Ensure "parts" has EXACTLY 10 items (part 1 through 10).
+Ensure "parts" has EXACTLY 10 items.
 """.strip()
 
     payload = {
@@ -122,7 +118,7 @@ Ensure "parts" has EXACTLY 10 items (part 1 through 10).
     for attempt in range(1, 3):
         for model_name in MODEL_CANDIDATES:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
-            print(f"[Attempt {attempt}/2] Calling {model_name} ONCE for 10-part [{category}] series: {story_title} ...")
+            print(f"[Attempt {attempt}/2] Calling {model_name} ONCE for 10-part ASTRA-VERSE arc: {story_title} ...")
             try:
                 resp = requests.post(url, json=payload, timeout=150)
                 if resp.status_code in (404, 429, 503):
@@ -151,13 +147,15 @@ Ensure "parts" has EXACTLY 10 items (part 1 through 10).
     if len(parts) < 10:
         raise ValueError(f"Expected 10 parts, got {len(parts)}")
     series["parts"] = parts[:10]
+    valid_speakers = ("VOLT-PRIME", "AGNI-KNIGHT", "TARA-X", "KAAL-LORD")
     for i, p in enumerate(series["parts"], start=1):
         p["part"] = i
         for ln in p.get("lines", []):
-            if ln.get("speaker") not in ("Rohan", "Meera"):
-                ln["speaker"] = "Meera"
+            if ln.get("speaker") not in valid_speakers:
+                ln["speaker"] = "VOLT-PRIME"
             ln["text"] = str(ln.get("text", "")).strip()
     return series
+
 
 def main():
     state = load_json(STATE_PATH, {
@@ -178,30 +176,29 @@ def main():
         if state.get("current_story_key"):
             if state["current_story_key"] not in state["completed_stories"]:
                 state["completed_stories"].append(state["current_story_key"])
-        story_title, category, story_credit = pick_next_story(state["completed_stories"])
+        story_title, category, story_credit = pick_next_arc(state["completed_stories"])
         series = generate_10_part_series(story_title, category, story_credit)
         save_json(SERIES_PATH, series)
         state["current_story_key"] = story_title
         state["next_part"] = 1
-        print(f"Created new 10-part [{category}] series: {series['series_title']}")
+        print(f"Created new 10-part ASTRA-VERSE arc: {series['series_title']}")
     else:
-        print(f"Using cached series (0 API calls today!): {series['series_title']}")
+        print(f"Using cached ASTRA-VERSE arc (0 API calls today!): {series['series_title']}")
 
     part_num = int(state["next_part"])
     p = series["parts"][part_num - 1]
+    ep_display = part_num + 2  # Ep 1 & Ep 2 are already uploaded
 
     episode = {
-        "title": series["series_title"],
-        "subtitle": f"भाग {part_num} / 10 — {p.get('episode_title', '')}",
-        "closing_line": p.get("closing_line", "कल देखें अगला भाग..." if part_num < 10 else "एक नई कहानी के साथ जल्द मिलेंगे।"),
-        "youtube_title": str(p.get("youtube_title", f"{series['series_title']} | Part {part_num}/10 #Shorts"))[:100],
+        "title": "ASTRA-VERSE",
+        "subtitle": f"एपिसोड {ep_display} — {p.get('episode_title', '')}",
+        "closing_line": p.get("closing_line", "आगे की कहानी देखिए अगले एपिसोड में!"),
+        "youtube_title": str(p.get("youtube_title", f"{p.get('episode_title', 'Vajra City')} | ASTRA-VERSE Ep {ep_display} #Shorts"))[:100],
         "youtube_description": (
             p.get("youtube_description", "")
-            + f"\n\nCategory: {series.get('category', '')}"
-            + f"\nInspired by public domain classic: {series.get('inspired_by', '')}"
-            + "\n#HindiStory #Shorts #PuppetAnimation #AstraShastra #MythologyHindi"
+            + "\n\n#AstraVerse #VajraCity #VoltPrime #AgniKnight #TaraX #KaalLord #HindiAnime #IndianSuperhero #Shorts"
         ).strip(),
-        "youtube_tags": ["astra shastra", "hindi mythology", "ancient indian weapons", "hindi shorts", "2d puppet animation"],
+        "youtube_tags": ["AstraVerse", "Vajra City", "Volt Prime", "Agni Knight", "Tara X", "Kaal Lord", "Hindi Anime", "Hindi Shorts"],
         "privacy_status": "public",
         "format": "shorts",
         "lines": p["lines"],
@@ -211,7 +208,8 @@ def main():
     state["next_part"] = part_num + 1
     save_json(STATE_PATH, state)
 
-    print(f"Loaded Part {part_num}/10: {episode['youtube_title']}")
+    print(f"Loaded ASTRA-VERSE Ep {ep_display} (arc part {part_num}/10): {episode['youtube_title']}")
+
 
 if __name__ == "__main__":
     main()

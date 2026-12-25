@@ -58,8 +58,10 @@ def pick_font(candidates):
 
 # Free neural Hindi voices via edge-tts
 VOICE_MAP = {
-    "Meera": "hi-IN-SwaraNeural",
-    "Rohan": "hi-IN-MadhurNeural",
+    "VOLT-PRIME": "hi-IN-MadhurNeural",
+    "AGNI-KNIGHT": "hi-IN-MadhurNeural",
+    "KAAL-LORD": "hi-IN-MadhurNeural",
+    "TARA-X": "hi-IN-SwaraNeural",
 }
 
 def crop_to_alpha_bbox(img):
@@ -238,8 +240,8 @@ def main():
     bg2_path = os.path.join(ASSETS_DIR, "bg2.png")
     bg2 = Image.open(bg2_path).convert("RGB") if os.path.exists(bg2_path) else bg1
 
-    rohan_raw = crop_to_alpha_bbox(Image.open(os.path.join(ASSETS_DIR, "rohan.png")).convert("RGBA"))
-    meera_raw = crop_to_alpha_bbox(Image.open(os.path.join(ASSETS_DIR, "meera.png")).convert("RGBA"))
+    rohan_raw = crop_to_alpha_bbox(Image.open(os.path.join(ASSETS_DIR, "acharya.png")).convert("RGBA"))
+    meera_raw = crop_to_alpha_bbox(Image.open(os.path.join(ASSETS_DIR, "shishya.png")).convert("RGBA"))
 
     r_h = 740 if is_shorts else 435
     m_h = 820 if is_shorts else 495
@@ -318,8 +320,8 @@ def main():
                 mx_pos = 855 - 110 * close + (1 - enter) * 280
                 base_y = 650
 
-            rt = 1.0 if active_spk == "Rohan" else 0.0
-            mt = 1.0 if active_spk == "Meera" else 0.0
+            rt = 1.0 if active_spk in ("VOLT-PRIME", "AGNI-KNIGHT", "KAAL-LORD", "Acharya") else 0.0
+            mt = 1.0 if active_spk in ("TARA-X", "Shishya", "Anvita") else 0.0
             rbob = math.sin(t * 2.1) * 4 - rt * amp * 16
             mbob = math.sin(t * 2.3 + 1.0) * 4 - mt * amp * 15
             rtilt = math.sin(t * 1.4) * 1.1 + rt * (math.sin(t * 9.0) * amp * 2.5 - 1.4)
@@ -375,8 +377,8 @@ def main():
             ud.rounded_rectangle((bx0, by0, bx0 + box_w, by0 + box_h), radius=20,
                                  fill=(22, 15, 20, int(185 * sub_alpha)),
                                  outline=(245, 200, 125, int(140 * sub_alpha)), width=2)
-            lbl = "मीरा" if active_spk == "Meera" else "रोहन"
-            pc = (56, 158, 162, int(240 * sub_alpha)) if active_spk == "Meera" else (214, 155, 52, int(240 * sub_alpha))
+            lbl = str(active_spk or "ASTRA-VERSE")
+            pc = (56, 158, 162, int(240 * sub_alpha)) if active_spk == "TARA-X" else ((180, 48, 56, int(240 * sub_alpha)) if active_spk == "KAAL-LORD" else (214, 155, 52, int(240 * sub_alpha)))
             sb = ud.textbbox((0, 0), lbl, font=f_spk)
             ud.rounded_rectangle((bx0 + 22, by0 - 22, bx0 + 22 + (sb[2] - sb[0]) + 32, by0 + 22), radius=12, fill=pc)
             ud.text((bx0 + 38, by0 - 18), lbl, font=f_spk, fill=(255, 250, 240, int(255 * sub_alpha)))

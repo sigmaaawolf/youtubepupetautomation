@@ -8,8 +8,8 @@ on:
         required: false
         default: "false"
   schedule:
-    # Roz dopahar 2:00 PM IST (08:30 UTC) aur shaam 5:00 PM IST (11:30 UTC)
-    - cron: "30 8 * * *"
+    # ASTRA-VERSE: Roz subah 11:00 AM IST (05:30 UTC) aur shaam 5:00 PM IST (11:30 UTC)
+    - cron: "30 5 * * *"
     - cron: "30 11 * * *"
 
 permissions:
