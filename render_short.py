@@ -289,12 +289,13 @@ def main():
         overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         od = ImageDraw.Draw(overlay)
 
-        # Rain
-        for r in rain:
-            rx = (r["x"] - t * r["spd"] * 0.2) % (W + 220) - 100
-            ry = (r["y"] + t * r["spd"]) % (H + 80) - 40
-            od.line((rx, ry, rx - r["len"] * 0.2, ry + r["len"]),
-                    fill=(215, 232, 255, r["alpha"]), width=2)
+        # Rain streaks removed for mythology theme; subtle golden embers instead
+        for r in rain[:40]:
+            rx = (r["x"] + math.sin(t * 0.8 + r["len"]) * 30) % W
+            ry = (r["y"] - t * r["spd"] * 0.08) % H
+            er = 2 if r["alpha"] < 75 else 3
+            od.ellipse((rx - er, ry - er, rx + er, ry + er),
+                       fill=(255, 215, 115, min(140, r["alpha"] + 30)))
 
         # Active dialogue line
         active_spk, active_txt, sub_alpha = None, None, 0.0
@@ -389,7 +390,10 @@ def main():
         if t >= DURATION - 3.6:
             ea = ease_in_out((t - (DURATION - 3.6)) / 1.1)
             ud.rectangle((0, 0, W, H), fill=(18, 11, 20, int(160 * ea)))
-            draw_heart(ud, W / 2, H * 0.41, 26, (255, 130, 145, int(240 * ea)))
+            # Golden emblem instead of romantic heart
+            cx, cy, r_emb = W / 2, H * 0.41, 28
+            ud.ellipse((cx - r_emb, cy - r_emb, cx + r_emb, cy + r_emb), outline=(255, 210, 110, int(240 * ea)), width=4)
+            ud.polygon([(cx, cy - r_emb + 4), (cx + r_emb - 4, cy), (cx, cy + r_emb - 4), (cx - r_emb + 4, cy)], fill=(255, 195, 85, int(220 * ea)))
             cl = ep.get("closing_line", ep["title"])
             cb = ud.textbbox((0, 0), cl, font=f_sub)
             ud.text(((W - (cb[2] - cb[0])) / 2, H * 0.45), cl, font=f_sub, fill=(255, 228, 168, int(255 * ea)))

@@ -199,9 +199,9 @@ def main():
             p.get("youtube_description", "")
             + f"\n\nCategory: {series.get('category', '')}"
             + f"\nInspired by public domain classic: {series.get('inspired_by', '')}"
-            + "\n#HindiStory #Shorts #PuppetAnimation #Suspense #RomanticStory"
+            + "\n#HindiStory #Shorts #PuppetAnimation #AstraShastra #MythologyHindi"
         ).strip(),
-        "youtube_tags": ["hindi story", "hindi shorts", "2d puppet animation", "horror suspense hindi", "romantic twist hindi"],
+        "youtube_tags": ["astra shastra", "hindi mythology", "ancient indian weapons", "hindi shorts", "2d puppet animation"],
         "privacy_status": "public",
         "format": "shorts",
         "lines": p["lines"],
