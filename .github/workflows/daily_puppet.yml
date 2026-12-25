@@ -1,4 +1,4 @@
-name: Daily Hindi Puppet Series Short
+name: Daily ASTRA-VERSE (YouTube + Facebook + Instagram)
 
 on:
   workflow_dispatch:
@@ -6,7 +6,15 @@ on:
       upload_to_youtube:
         description: "Upload finished video to YouTube? (true/false)"
         required: false
-        default: "false"
+        default: "true"
+      upload_to_facebook:
+        description: "Publish finished video to Facebook Page Reels? (true/false)"
+        required: false
+        default: "true"
+      upload_to_instagram:
+        description: "Publish finished video to Instagram Reels? (true/false)"
+        required: false
+        default: "true"
   schedule:
     # ASTRA-VERSE: Roz subah 11:00 AM IST (05:30 UTC) aur shaam 5:00 PM IST (11:30 UTC)
     - cron: "30 5 * * *"
@@ -36,20 +44,20 @@ jobs:
       - name: Install Python packages
         run: pip install -r requirements.txt
 
-      - name: Load next part of 10-part copyright-free series (1 API call per 10 days!)
+      - name: Load next ASTRA-VERSE episode (1 Gemini API call per 10 episodes!)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python generate_series.py
 
-      - name: Save series progress back to repo (so a render error never wastes a Gemini call!)
+      - name: Save series progress back to repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add episodes/episode.json episodes/current_series.json episodes/series_state.json
-          git diff --cached --quiet || git commit -m "chore: advance 10-part Hindi series"
+          git diff --cached --quiet || git commit -m "chore: advance ASTRA-VERSE series"
           git push
 
-      - name: Render Hindi 2D Puppet Short (9:16)
+      - name: Render ASTRA-VERSE Short/Reel (9:16)
         run: python render_short.py
 
       - name: Save MP4 Artifact (Downloadable from GitHub phone app/browser)
@@ -59,7 +67,7 @@ jobs:
           path: build/output.mp4
           retention-days: 7
 
-      - name: Upload to YouTube
+      - name: Upload to YouTube (Public)
         if: github.event_name == 'schedule' || github.event.inputs.upload_to_youtube == 'true'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -67,7 +75,37 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           if [ -z "$YOUTUBE_CLIENT_ID" ] || [ -z "$YOUTUBE_CLIENT_SECRET" ] || [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
-            echo "Skipping YouTube upload: YouTube OAuth secrets not set yet."
+            echo "Skipping YouTube upload: secrets not set."
             exit 0
           fi
           python upload_youtube.py
+
+      - name: Publish to Facebook Page Reels
+        if: github.event_name == 'schedule' || github.event.inputs.upload_to_facebook == 'true'
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$FB_PAGE_ID" ] || [ -z "$FB_PAGE_ACCESS_TOKEN" ]; then
+            echo "Skipping Facebook upload: FB_PAGE_ID or FB_PAGE_ACCESS_TOKEN not set yet."
+            exit 0
+          fi
+          python upload_facebook.py
+
+      - name: Publish to Instagram Reels
+        if: github.event_name == 'schedule' || github.event.inputs.upload_to_instagram == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$IG_USER_ID" ] || [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "Skipping Instagram upload: IG_USER_ID or IG_ACCESS_TOKEN not set yet."
+            exit 0
+          fi
+          if ! gh release view latest-reel >/dev/null 2>&1; then
+            gh release create latest-reel --title "Latest Reel Video" --notes "Rolling public video asset for Instagram Graph API auto-publishing."
+          fi
+          gh release upload latest-reel build/output.mp4 --clobber
+          export IG_VIDEO_URL="https://github.com/${{ github.repository }}/releases/download/latest-reel/output.mp4"
+          python upload_instagram.py
