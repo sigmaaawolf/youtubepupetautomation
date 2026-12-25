@@ -202,7 +202,7 @@ def main():
             + "\n#HindiStory #Shorts #PuppetAnimation #Suspense #RomanticStory"
         ).strip(),
         "youtube_tags": ["hindi story", "hindi shorts", "2d puppet animation", "horror suspense hindi", "romantic twist hindi"],
-        "privacy_status": "private",
+        "privacy_status": "public",
         "format": "shorts",
         "lines": p["lines"],
     }

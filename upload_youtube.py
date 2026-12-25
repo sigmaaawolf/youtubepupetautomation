@@ -37,7 +37,7 @@ def main():
             "defaultLanguage": "hi",
         },
         "status": {
-            "privacyStatus": ep.get("privacy_status", "private"),
+            "privacyStatus": ep.get("privacy_status", "public"),
             "selfDeclaredMadeForKids": False,
         },
     }
