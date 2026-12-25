@@ -217,15 +217,17 @@ def main():
             break
     if music_path:
         fc = (
-            f"[0:a]aloop=loop=-1:size=2e+09,atrim=0:{DURATION},volume=0.18,"
-            f"afade=t=in:st=0:d=1.2,afade=t=out:st={max(0, DURATION-2.5)}:d=2.5[m];"
+            f"[0:a]atrim=0:{DURATION:.3f},asetpts=PTS-STARTPTS,volume=0.18,"
+            f"afade=t=in:st=0:d=1.2,afade=t=out:st={max(0, DURATION-2.5):.3f}:d=2.5[m];"
             f"[1:a]volume=1.15[d];"
-            f"[m][d]amix=inputs=2:duration=second:normalize=0,alimiter=limit=0.95[out]"
+            f"[m][d]amix=inputs=2:duration=shortest:normalize=0,alimiter=limit=0.95[out]"
         )
-        subprocess.run([
-            "ffmpeg", "-y", "-i", music_path, "-i", dlg_wav,
+        res = subprocess.run([
+            "ffmpeg", "-y", "-stream_loop", "-1", "-i", music_path, "-i", dlg_wav,
             "-filter_complex", fc, "-map", "[out]", "-ar", "44100", "-ac", "2", MIXED_AUDIO
-        ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        ], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        if res.returncode != 0:
+            raise RuntimeError(f"FFmpeg audio mix failed ({res.returncode}):\n{res.stderr.decode(errors='ignore')}")
     else:
         subprocess.run([
             "ffmpeg", "-y", "-i", dlg_wav, "-ar", "44100", "-ac", "2", MIXED_AUDIO
