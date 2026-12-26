@@ -7,7 +7,7 @@ EPISODE_PATH = os.environ.get("EPISODE_JSON", "episodes/episode.json")
 SERIES_PATH = os.environ.get("SERIES_JSON", "episodes/current_series.json")
 STATE_PATH = os.environ.get("STATE_JSON", "episodes/series_state.json")
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
-FALLBACK_MODELS = [DEFAULT_MODEL, "gemini-3.6-flash", "gemini-3.8-flash", "gemini-2.5-flash"]
+FALLBACK_MODELS = [DEFAULT_MODEL, "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3.6-flash", "gemini-3.8-flash"]
 MODEL_CANDIDATES = list(dict.fromkeys([m for m in FALLBACK_MODELS if m]))
 
 ASTRA_VERSE_ARCS = [
