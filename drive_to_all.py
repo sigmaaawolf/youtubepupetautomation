@@ -432,7 +432,14 @@ def main():
 
     if errors:
         err_short = "\n".join(f"• {e[:220]}" for e in errors)
-        btns = [[{"text": "🚀 अभी Retry / POST करें", "callback_data": "run:astra"}], [{"text": "📊 स्टेटस", "callback_data": "status:all"}]]
+        btns = [
+            [{"text": "🚀 तीनों Retry करें", "callback_data": "run:astra:all"}],
+            [
+                {"text": "▶ सिर्फ़ YT", "callback_data": "run:astra:yt"},
+                {"text": "📘 सिर्फ़ FB", "callback_data": "run:astra:fb"},
+                {"text": "📸 सिर्फ़ IG", "callback_data": "run:astra:ig"},
+            ],
+        ]
         if DRIVE_URL:
             btns.append([{"text": "📂 Drive फ़ोल्डर खोलें", "url": DRIVE_URL}])
         send_telegram(
