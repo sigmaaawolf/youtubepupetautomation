@@ -1,5 +1,6 @@
 import os
 import re
+import html
 import json
 import time
 import subprocess
@@ -75,7 +76,7 @@ def list_drive_mp4s_via_public_page(folder_id):
     files = []
     seen = set()
     for m in re.finditer(r'id="entry-([a-zA-Z0-9_-]+)".*?<div class="flip-entry-title">([^<]+)</div>', r.text, re.S):
-        fid, name = m.group(1), m.group(2).strip()
+        fid, name = m.group(1), html.unescape(m.group(2)).strip()
         if fid in seen:
             continue
         if name.lower().endswith(".mp4") and "[old" not in name.lower():
@@ -130,7 +131,7 @@ def find_matching_cover(folder_id, video_name, api_key):
         r = requests.get(f"https://drive.google.com/embeddedfolderview?id={folder_id}#list", timeout=30)
         if r.status_code == 200:
             for mm in re.finditer(r'id="entry-([a-zA-Z0-9_-]+)".*?<div class="flip-entry-title">([^<]+)</div>', r.text, re.S):
-                entries.append({"id": mm.group(1), "name": mm.group(2).strip()})
+                entries.append({"id": mm.group(1), "name": html.unescape(mm.group(2)).strip()})
 
     pat = re.compile(rf"(?:ep|episode|part)\s*[-_]?\s*0*{ep_num}(?!\d)", re.I)
     for e in entries:
