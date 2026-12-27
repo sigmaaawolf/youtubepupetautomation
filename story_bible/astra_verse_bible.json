@@ -1,0 +1,138 @@
+{
+  "universe": "ASTRA-VERSE",
+  "series_title": "ASTRA-VERSE",
+  "setting": "Vajra City (Futuristic Indian Cyberpunk Metropolis)",
+  "genre": "Original Superhero Sci-Fi Anime",
+  "handle_instagram": "@ak_cinemaa",
+  "facebook_page": "Akcinema",
+  "youtube_repo": "sigmaaawolf/youtubepupetautomation",
+  "language": "Hindi (Devanagari script, crisp punchy action dialogue)",
+  "schedule_ist": [
+    "11:00 AM IST (cron: 30 5 * * *)",
+    "5:00 PM IST (cron: 30 11 * * *)"
+  ],
+  "visual_style": {
+    "aspect_ratio": "9:16",
+    "resolution": "1080x1920",
+    "fps": 24,
+    "art_style": "High-budget Japanese-Indian cyberpunk superhero anime, crisp dark ink linework, dramatic volumetric rain lighting, vibrant cyan/electric-blue/orange-gold/violet VFX, glowing holographic Hindi UI accents, cinematic cel-shading",
+    "master_style_prompt": "high-budget cyberpunk superhero anime key art, futuristic Indian metropolis Vajra City at night in heavy rain, crisp linework, dramatic rim lighting, vibrant glowing energy effects, cel-shaded 2K anime aesthetic, vertical 9:16 composition",
+    "negative_prompt": "2D paper cut puppet, flat cartoon, traditional ancient temple background, rural village, romantic rain couple, Rohan, Meera, Acharya, Shishya, watermark, blurry face, distorted hands, extra limbs, misspelled Devanagari text",
+    "color_palette": {
+      "primary_bg": "#0C1022",
+      "volt_blue": "#1E90FF",
+      "agni_orange": "#FF6B1A",
+      "tara_cyan": "#38E2EC",
+      "kaal_purple": "#9B30FF",
+      "headline_gold": "#FFD54F"
+    },
+    "poster_badge_style": "Top dark pill badge with glowing cyan outline reading 'एस्ट्रा-वर्स', bold glowing gold/white Hindi headline near bottom third, crisp small '@ak_cinemaa' handle at corner"
+  },
+  "characters": [
+    {
+      "id": "VOLT-PRIME",
+      "display_name_hi": "वोल्ट-प्राइम",
+      "role": "Lightning Speedster Hero (Team Leader)",
+      "gender": "male",
+      "voice_edge_tts": "hi-IN-MadhurNeural",
+      "voice_direction": "Young energetic heroic Indian male, fast confident pacing",
+      "ui_accent_hex": "#1E90FF",
+      "powers": [
+        "Hyper-speed lightning dash (300 km/s overload)",
+        "Electric arc punches",
+        "Hidden Red Lightning awakening"
+      ],
+      "appearance": "Young Indian male hero (early 20s) with messy spiky dark-blue hair, fierce determined eyes, athletic lean build, wearing sleek dark-blue and matte-black futuristic speedster armor with glowing electric-cyan circuitry along chest, forearms, and legs, blue lightning crackling off both fists.",
+      "image_generation_prompt": "VOLT-PRIME, anime superhero young Indian male early 20s, messy spiky dark-blue hair, glowing bright blue eyes, wearing sleek navy-blue and matte-black armored speedster suit with glowing cyan energy lines, crackling blue electric lightning arcing around his fists and shoulders, dynamic heroic stance, crisp anime cel-shading, rainy neon cyberpunk Vajra City backdrop, vertical 9:16",
+      "reference_cover": "Ep 1 Cover (bottom-left character)"
+    },
+    {
+      "id": "AGNI-KNIGHT",
+      "display_name_hi": "अग्नि-नाइट",
+      "role": "Twin Flame-Blade Warrior Hero",
+      "gender": "male",
+      "voice_edge_tts": "hi-IN-MadhurNeural",
+      "voice_direction": "Deep gritty loyal warrior male, bold resonant tone",
+      "ui_accent_hex": "#FF6B1A",
+      "powers": [
+        "Twin blazing solar-plasma flame blades",
+        "Flame Wall defense",
+        "Surya-Chakra Jwala burst"
+      ],
+      "appearance": "Muscular Indian male warrior (mid 20s) with short spiky dark-brown hair (or battle helmet visor with glowing orange eyes), rugged dark-grey tactical armor with worn flowing charcoal cloak/cape, dual-wielding twin glowing orange-gold energy flame swords emitting embers and sparks.",
+      "image_generation_prompt": "AGNI-KNIGHT, anime superhero muscular Indian male mid 20s, short spiky brown hair, battle-ready expression, wearing heavy dark-grey tactical cyber armor and flowing dark cape, dual-wielding twin blazing orange-gold plasma flame blades sending glowing fire embers into the rain, crisp anime cel-shading, rainy neon cyberpunk Vajra City backdrop, vertical 9:16",
+      "reference_cover": "Ep 1 Cover (bottom-right) & Ep 2 Cover (left)"
+    },
+    {
+      "id": "TARA-X",
+      "display_name_hi": "तारा-एक्स",
+      "role": "Orbital Gravity Heroine & Tactical Analyst",
+      "gender": "female",
+      "voice_edge_tts": "hi-IN-SwaraNeural",
+      "voice_direction": "Calm sharp intelligent young woman, commanding when awakened",
+      "ui_accent_hex": "#38E2EC",
+      "powers": [
+        "Orbital gravity manipulation",
+        "Floating cyan drone-shields & orbital rings",
+        "Satellite scan & firewall decoding",
+        "Cosmic Gravity Awakening (star-white eyes)"
+      ],
+      "appearance": "Graceful powerful young woman with flowing silver-white hair, sharp bright cyan eyes, hovering mid-air in a sleek pearl-white and teal-cyan futuristic gravity armor suit, encircled by glowing cyan holographic orbital rings and small floating shield-drone modules orbiting her arms.",
+      "image_generation_prompt": "TARA-X, anime superheroine young woman hovering mid-air, flowing silver-white hair, luminous cyan eyes, wearing sleek pearl-white and glowing teal-cyan futuristic gravity armor suit, surrounded by glowing translucent cyan orbital rings and floating metallic shield drones near her outstretched palms, crisp anime cel-shading, rainy neon cyberpunk Vajra City sky, vertical 9:16",
+      "reference_cover": "Ep 1 Cover (center hovering heroine)"
+    },
+    {
+      "id": "KAAL-LORD",
+      "display_name_hi": "काल-लॉर्ड",
+      "role": "Main Season 1 Antagonist (Void-Hammer Overlord)",
+      "gender": "male",
+      "voice_edge_tts": "hi-IN-MadhurNeural",
+      "voice_direction": "Menacing deep booming villain voice, slow calculated menace",
+      "ui_accent_hex": "#9B30FF",
+      "powers": [
+        "Colossal purple Void-Hammer powered by stolen Star-Core",
+        "Void-Portals & Shadow Drone army",
+        "Purple void lightning manipulation"
+      ],
+      "appearance": "Towering imposing villain encased in ornate horned dark-purple and obsidian samurai-cybernetic armor, jagged shoulder pauldrons, glowing violet slit eyes behind a menacing masked helmet, wielding a massive futuristic war-hammer radiating intense purple plasma and violet lightning cracks.",
+      "image_generation_prompt": "KAAL-LORD, colossal menacing cyberpunk anime villain in towering horned dark-purple and obsidian samurai armor, glowing violet visor eyes inside skull-like metallic mask, jagged armored shoulders, gripping a giant glowing purple energy void-hammer crackling with violet lightning across dark storm clouds, crisp anime cel-shading, dramatic villain lighting, vertical 9:16",
+      "reference_cover": "Ep 1 Cover (top towering villain) & Ep 2 Cover (right)"
+    }
+  ],
+  "locations": [
+    {
+      "id": "VAJRA_CITY_SKYLINE",
+      "name": "वज्र सिटी स्काईलाइन (रात व बारिश)",
+      "image_generation_prompt": "futuristic Indian cyberpunk metropolis Vajra City at night during heavy rain, towering neon skyscrapers with glowing cyan and violet holographic billboards, wet reflective skybridge in foreground, stormy purple-blue clouds with distant lightning, no characters, anime background art, vertical 9:16"
+    },
+    {
+      "id": "POWER_CORE_CHAMBER",
+      "name": "वज्र सिटी सेंट्रल पावर कोर / कमांड रूम",
+      "image_generation_prompt": "high-tech futuristic sci-fi command room inside a skyscraper, massive glowing cyan-blue holographic energy core sphere suspended in center, sleek dark glass walkways, warning red hologram monitors, dramatic cyberpunk anime lighting, no characters, vertical 9:16"
+    },
+    {
+      "id": "VOID_PORTAL_STORM",
+      "name": "वॉयड-पोर्टल तूफ़ान",
+      "image_generation_prompt": "dramatic stormy night sky above futuristic neon city skyscrapers torn open by glowing purple and crimson void portals, violet lightning bolts smashing downward, floating debris under dark storm clouds, high-budget anime background art, no characters, vertical 9:16"
+    }
+  ],
+  "episodes": {
+    "published_real_anime": [
+      {
+        "ep": 1,
+        "title": "अंधेरे का पहला वार",
+        "youtube": "https://youtube.com/watch?v=TUEtbu08kko",
+        "facebook": "https://www.facebook.com/reel/5232176713675771/",
+        "instagram": "https://www.instagram.com/reel/DhYmf2jJ9oD/"
+      },
+      {
+        "ep": 2,
+        "title": "वज्र सिटी का गद्दार",
+        "youtube": "https://youtube.com/watch?v=h4A8CpbAM-0",
+        "facebook": "https://www.facebook.com/reel/1895844121609652/",
+        "instagram": "https://www.instagram.com/reel/DhYmndrvPK8/"
+      }
+    ],
+    "scripted_next_arc": "episodes/current_series.json (Ep 3-12 Season 1 scripts)"
+  }
+}

@@ -15,10 +15,12 @@ on:
         description: "Publish finished video to Instagram Reels? (true/false)"
         required: false
         default: "true"
-  schedule:
-    # ASTRA-VERSE: Roz subah 11:00 AM IST (05:30 UTC) aur shaam 5:00 PM IST (11:30 UTC)
-    - cron: "30 5 * * *"
-    - cron: "30 11 * * *"
+  # Temporarily paused so the old 2D paper-cut template doesn't auto-post at 11:00 AM IST.
+  # You can still trigger manually via workflow_dispatch, or switch to Google Drive sync!
+  # schedule:
+  #   # ASTRA-VERSE: Roz subah 11:00 AM IST (05:30 UTC) aur shaam 5:00 PM IST (11:30 UTC)
+  #   - cron: "30 5 * * *"
+  #   - cron: "30 11 * * *"
 
 permissions:
   contents: write

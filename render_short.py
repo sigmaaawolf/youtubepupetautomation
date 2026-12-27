@@ -103,15 +103,6 @@ def wrap_hindi_text(draw, text, font, max_width):
         lines.append(cur)
     return lines
 
-def draw_heart(draw, cx, cy, size, fill):
-    pts = []
-    for deg in range(0, 360, 12):
-        rad = math.radians(deg)
-        x = 16 * (math.sin(rad) ** 3)
-        y = -(13 * math.cos(rad) - 5 * math.cos(2 * rad) - 2 * math.cos(3 * rad) - math.cos(4 * rad))
-        pts.append((cx + x * size / 16.0, cy + y * size / 16.0))
-    draw.polygon(pts, fill=fill)
-
 async def synthesize_lines(lines):
     if not HAS_EDGE_TTS:
         raise RuntimeError("edge-tts is not installed. Run: pip install edge-tts")
@@ -240,25 +231,23 @@ def main():
     bg2_path = os.path.join(ASSETS_DIR, "bg2.png")
     bg2 = Image.open(bg2_path).convert("RGB") if os.path.exists(bg2_path) else bg1
 
-    left_path = os.path.join(ASSETS_DIR, "acharya.png")
-    right_path = os.path.join(ASSETS_DIR, "shishya.png")
+    left_path = os.path.join(ASSETS_DIR, "volt_prime.png")
+    right_path = os.path.join(ASSETS_DIR, "tara_x.png")
     if os.path.exists(left_path):
-        rohan_raw = crop_to_alpha_bbox(Image.open(left_path).convert("RGBA"))
-    elif os.path.exists(right_path):
-        rohan_raw = crop_to_alpha_bbox(Image.open(right_path).convert("RGBA"))
+        left_raw = crop_to_alpha_bbox(Image.open(left_path).convert("RGBA"))
     else:
-        rohan_raw = Image.new("RGBA", (400, 600), (0, 0, 0, 0))
+        left_raw = Image.new("RGBA", (400, 600), (0, 0, 0, 0))
     if os.path.exists(right_path):
-        meera_raw = crop_to_alpha_bbox(Image.open(right_path).convert("RGBA"))
+        right_raw = crop_to_alpha_bbox(Image.open(right_path).convert("RGBA"))
     else:
-        meera_raw = Image.new("RGBA", (400, 600), (0, 0, 0, 0))
+        right_raw = Image.new("RGBA", (400, 600), (0, 0, 0, 0))
 
     r_h = 740 if is_shorts else 435
     m_h = 820 if is_shorts else 495
-    rohan_img = rohan_raw.resize((int(rohan_raw.width * r_h / rohan_raw.height), r_h), Image.LANCZOS)
-    meera_img = meera_raw.resize((int(meera_raw.width * m_h / meera_raw.height), m_h), Image.LANCZOS)
-    rohan_glow = make_glow(rohan_img, (255, 205, 110), 18)
-    meera_glow = make_glow(meera_img, (145, 230, 225), 18)
+    left_img = left_raw.resize((int(left_raw.width * r_h / left_raw.height), r_h), Image.LANCZOS)
+    right_img = right_raw.resize((int(right_raw.width * m_h / right_raw.height), m_h), Image.LANCZOS)
+    left_glow = make_glow(left_img, (30, 144, 255), 18)
+    right_glow = make_glow(right_img, (56, 226, 236), 18)
 
     f_title = ImageFont.truetype(pick_font(FONT_SERIF_CANDIDATES), 74 if is_shorts else 62)
     f_subt = ImageFont.truetype(pick_font(FONT_SANS_REG_CANDIDATES), 36 if is_shorts else 28)
@@ -330,22 +319,22 @@ def main():
                 mx_pos = 855 - 110 * close + (1 - enter) * 280
                 base_y = 650
 
-            rt = 1.0 if active_spk in ("VOLT-PRIME", "AGNI-KNIGHT", "KAAL-LORD", "Acharya") else 0.0
-            mt = 1.0 if active_spk in ("TARA-X", "Shishya", "Anvita") else 0.0
+            rt = 1.0 if active_spk in ("VOLT-PRIME", "AGNI-KNIGHT", "KAAL-LORD") else 0.0
+            mt = 1.0 if active_spk in ("TARA-X",) else 0.0
             rbob = math.sin(t * 2.1) * 4 - rt * amp * 16
             mbob = math.sin(t * 2.3 + 1.0) * 4 - mt * amp * 15
             rtilt = math.sin(t * 1.4) * 1.1 + rt * (math.sin(t * 9.0) * amp * 2.5 - 1.4)
             mtilt = math.sin(t * 1.5 + 0.8) * 1.1 - mt * (math.sin(t * 8.8) * amp * 2.4 - 1.4)
 
             if rt > 0.5:
-                gr = rohan_glow.rotate(rtilt, resample=Image.BICUBIC, expand=True)
+                gr = left_glow.rotate(rtilt, resample=Image.BICUBIC, expand=True)
                 canvas.alpha_composite(gr, (int(rx_pos - gr.width / 2), int(base_y - gr.height + 14 + rbob)))
             if mt > 0.5:
-                gm = meera_glow.rotate(mtilt, resample=Image.BICUBIC, expand=True)
+                gm = right_glow.rotate(mtilt, resample=Image.BICUBIC, expand=True)
                 canvas.alpha_composite(gm, (int(mx_pos - gm.width / 2), int(base_y - gm.height + 14 + mbob)))
 
-            ri = rohan_img.rotate(rtilt, resample=Image.BICUBIC, expand=True)
-            mi = meera_img.rotate(mtilt, resample=Image.BICUBIC, expand=True)
+            ri = left_img.rotate(rtilt, resample=Image.BICUBIC, expand=True)
+            mi = right_img.rotate(mtilt, resample=Image.BICUBIC, expand=True)
             canvas.alpha_composite(ri, (int(rx_pos - ri.width / 2), int(base_y - ri.height + 10 + rbob)))
             canvas.alpha_composite(mi, (int(mx_pos - mi.width / 2), int(base_y - mi.height + 10 + mbob)))
 
