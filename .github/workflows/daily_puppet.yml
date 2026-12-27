@@ -46,7 +46,7 @@ jobs:
 
       - name: Sync next ASTRA-VERSE MP4 from Google Drive to YouTube, Facebook & Instagram
         env:
-          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID || '1gzPMRdyAOhMtC-pNDHHGAp_PNu_gX3zZ' }}
           GDRIVE_API_KEY: ${{ secrets.GDRIVE_API_KEY }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
