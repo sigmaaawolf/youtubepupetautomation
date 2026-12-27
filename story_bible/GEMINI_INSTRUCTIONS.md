@@ -18,6 +18,7 @@
 - कवर इमेज: `ASTRA_VERSE_Ep03_Cover.png` *(या `.jpg` — नाम में `Ep03` होना ज़रूरी है ताकि YouTube/FB/IG पर अपने आप कवर लगे!)*
 
 ## 4. पक्के कैरेक्टर और विज़ुअल नियम (बदलें नहीं)
+- **आउटरो डायलॉग (ज़रूरी):** कभी भी `"आज शाम 5 बजे"` या `"कल सुबह 11 बजे"` न बोलें — हमेशा समय-मुक्त लाइन बोलें: **`"आगे की कहानी देखिए अगले एपिसोड में! जुड़े रहने के लिए फॉलो करें।"`**
 - **मास्टर स्टाइल:** 9:16 vertical (1080×1920), 24fps, high-budget Indian-Japanese cyberpunk superhero anime, rainy neon **Vajra City** at night, crisp dark ink outlines, Hindi Devanagari typography (सही मात्रा के साथ), `@ak_cinemaa` छोटा हैंडल, टॉप बैज `"एस्ट्रा-वर्स"`।
 - **VOLT-PRIME:** युवा भारतीय हीरो, spiky dark-blue hair, navy-blue & matte-black speedster armor, glowing cyan circuitry, fists crackling with blue lightning।
 - **AGNI-KNIGHT:** मस्कुलर योद्धा, short spiky brown hair, dark-grey tactical armor + charcoal cloak, twin blazing orange-gold flame swords।
