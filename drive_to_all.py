@@ -34,7 +34,33 @@ ENABLE_IG = os.environ.get("ENABLE_IG", "true").strip().lower() == "true"
 
 GH_TOKEN = os.environ.get("GH_TOKEN", "").strip()
 GH_REPO = os.environ.get("GITHUB_REPOSITORY", "sigmaaawolf/youtubepupetautomation").strip()
+TG_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 GRAPH_BASE = "https://graph.facebook.com/v21.0"
+WORKFLOW_URL = f"https://github.com/{GH_REPO}/actions/workflows/daily_puppet.yml"
+DRIVE_URL = f"https://drive.google.com/drive/folders/{FOLDER_ID}" if FOLDER_ID else ""
+
+
+def send_telegram(text, buttons=None):
+    """Send Hindi status alert with optional inline buttons. Silently skips if secrets not set."""
+    if not TG_BOT_TOKEN or not TG_CHAT_ID:
+        return
+    payload = {
+        "chat_id": TG_CHAT_ID,
+        "text": text[:3900],
+        "disable_web_page_preview": True,
+    }
+    if buttons:
+        payload["reply_markup"] = json.dumps({"inline_keyboard": buttons})
+    try:
+        r = requests.post(
+            f"https://api.telegram.org/bot{TG_BOT_TOKEN}/sendMessage",
+            data=payload,
+            timeout=20,
+        )
+        print(f"Telegram alert HTTP {r.status_code}")
+    except Exception as exc:
+        print(f"Note: Telegram alert failed ({exc})")
 
 
 def load_posted():
@@ -346,6 +372,14 @@ def main():
     pending = [f for f in files if not is_fully_done(posted.get(f["id"], {}))]
     if not pending:
         print("No new unposted ASTRA-VERSE MP4 videos in Drive right now.")
+        btns = [[{"text": "🚀 अभी दोबारा चेक / POST करें", "url": WORKFLOW_URL}]]
+        if DRIVE_URL:
+            btns.append([{"text": "📂 Astra-Verse Auto Drive", "url": DRIVE_URL}])
+        send_telegram(
+            "⚠️ ASTRA-VERSE: अभी Google Drive फ़ोल्डर में कोई नया एपिसोड MP4 नहीं मिला।\n"
+            "Gemini में नया एपिसोड तैयार होते ही नीचे बटन से तुरंत POST चला सकते हैं।",
+            btns,
+        )
         return
 
     target = pending[0]
@@ -395,8 +429,38 @@ def main():
     posted[fid] = rec
     save_posted(posted)
     print(f"Saved state to {STATE_PATH}: {rec}")
+
     if errors:
+        err_short = "\n".join(f"• {e[:220]}" for e in errors)
+        btns = [[{"text": "🚀 अभी Retry / POST करें", "url": WORKFLOW_URL}]]
+        if DRIVE_URL:
+            btns.append([{"text": "📂 Drive फ़ोल्डर खोलें", "url": DRIVE_URL}])
+        send_telegram(
+            f"❌ ASTRA-VERSE पोस्ट अधूरा / फेल!\n"
+            f"फ़ाइल: {target['name']}\n\n"
+            f"YT: {'✅' if rec.get('youtube') else '❌'} | "
+            f"FB: {'✅' if rec.get('facebook') else '❌'} | "
+            f"IG: {'✅' if rec.get('instagram') else '❌'}\n\n"
+            f"कारण:\n{err_short}",
+            btns,
+        )
         raise RuntimeError(" | ".join(errors))
+    else:
+        row = []
+        if isinstance(rec.get("youtube"), str) and rec.get("youtube"):
+            row.append({"text": "▶ YouTube", "url": f"https://youtube.com/watch?v={rec['youtube']}"})
+        if isinstance(rec.get("facebook"), str) and rec.get("facebook"):
+            row.append({"text": "📘 Facebook", "url": f"https://www.facebook.com/reel/{rec['facebook']}/"})
+        btns = [row] if row else []
+        btns.append([{"text": "📸 Instagram (@ak_cinemaa)", "url": "https://www.instagram.com/ak_cinemaa/"}])
+        send_telegram(
+            f"✅ ASTRA-VERSE नया एपिसोड LIVE हो गया!\n"
+            f"फ़ाइल: {target['name']}\n"
+            f"YT: {'✅' if rec.get('youtube') else '⏭️'} | "
+            f"FB: {'✅' if rec.get('facebook') else '⏭️'} | "
+            f"IG: {'✅' if rec.get('instagram') else '⏭️'}",
+            btns,
+        )
 
 
 if __name__ == "__main__":
