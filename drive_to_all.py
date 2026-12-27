@@ -372,12 +372,12 @@ def main():
     pending = [f for f in files if not is_fully_done(posted.get(f["id"], {}))]
     if not pending:
         print("No new unposted ASTRA-VERSE MP4 videos in Drive right now.")
-        btns = [[{"text": "🚀 अभी दोबारा चेक / POST करें", "url": WORKFLOW_URL}]]
+        btns = [[{"text": "🚀 अभी दोबारा चेक / POST करें", "callback_data": "run:astra"}], [{"text": "📊 स्टेटस", "callback_data": "status:all"}]]
         if DRIVE_URL:
             btns.append([{"text": "📂 Astra-Verse Auto Drive", "url": DRIVE_URL}])
         send_telegram(
             "⚠️ ASTRA-VERSE: अभी Google Drive फ़ोल्डर में कोई नया एपिसोड MP4 नहीं मिला।\n"
-            "Gemini में नया एपिसोड तैयार होते ही नीचे बटन से तुरंत POST चला सकते हैं।",
+            "Gemini में नया एपिसोड तैयार होते ही नीचे बटन दबाते ही यहीं से POST शुरू हो जाएगा।",
             btns,
         )
         return
@@ -432,7 +432,7 @@ def main():
 
     if errors:
         err_short = "\n".join(f"• {e[:220]}" for e in errors)
-        btns = [[{"text": "🚀 अभी Retry / POST करें", "url": WORKFLOW_URL}]]
+        btns = [[{"text": "🚀 अभी Retry / POST करें", "callback_data": "run:astra"}], [{"text": "📊 स्टेटस", "callback_data": "status:all"}]]
         if DRIVE_URL:
             btns.append([{"text": "📂 Drive फ़ोल्डर खोलें", "url": DRIVE_URL}])
         send_telegram(
